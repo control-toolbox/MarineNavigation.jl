@@ -1,4 +1,4 @@
-module CTAppTemplate
+module MarineNavigation
 
 greet() = print("Hello World!")
 

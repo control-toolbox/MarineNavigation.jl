@@ -1,6 +1,6 @@
-name = "CTAppTemplate"
-uuid = "eb604665-d64b-4d02-aa6d-8b42324a08dc"
-authors = ["Olivier Cots <olivier.cots@toulouse-inp.fr>"]
+name = "MarineNavigation"
+uuid = "fd492fdb-8009-4d63-8761-799f863fa338"
+authors = ["Jean-Baptiste Caillau"]
 version = "0.1.0"
 
 [compat]
