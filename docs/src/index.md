@@ -121,7 +121,10 @@ sols = map(cases) do (name, θf, ref)
     @printf("θf = %4s: tf = %.6f (notebook: %.6f)\n", name, variable(sol), ref)
     sol
 end
+nothing # hide
+```
 
+```@example main
 plt = plot(; layout=(1, 3), size=(900, 450))
 for (i, sol) in enumerate(sols)
     trajectory!(plt[i], sol; N=2, ℓ=two.ℓ, Δ=1, title="θf = $(cases[i][1]), tf = $(round(variable(sol); digits=2))")
