@@ -1,0 +1,16 @@
+[deps]
+Documenter = "e30172f5-a6a5-5a46-863b-614d45cd2de4"
+DocumenterVitepress = "4710194d-e776-4893-9690-8d956a29c365"
+MarineNavigation = "fd492fdb-8009-4d63-8761-799f863fa338"
+NLPModelsIpopt = "f4238b75-b362-5c4c-b852-0801c9a21d71"
+OptimalControl = "5f98b655-cc9a-415a-b60e-744165666948"
+Plots = "91a5bcdd-55d7-5caf-9e0b-520d859cae80"
+Printf = "de0858da-6303-5e67-8744-51eddeeeb8d7"
+
+[compat]
+Documenter = "1"
+DocumenterVitepress = "0.3"
+NLPModelsIpopt = "0.11"
+OptimalControl = "3.0.1"
+Plots = "1"
+julia = "1.10"
