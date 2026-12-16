@@ -208,10 +208,11 @@ follow one another: the last ones, at the end of the streamer, reach the largest
 side and to the other, for shorter and shorter times, which straightens the streamer.*
 
 !!! note
-    The notebook finds ``t_f = 15.1908``, with 199 steps of the trapezoidal rule. Its final heading is
-    slightly different, ``-2.4488`` instead of ``\phi - \pi = -2.3562``, because of a slip in the code, where
-    `tan(ϕ)^2(1-w^2)` is read by Julia as `tan(ϕ)^(2(1-w^2))`. With this heading and this
-    discretisation, the model above gives back ``15.1908``.
+    The notebook prints ``t_f = 15.2671``, which is ``200`` times its step; as there are 199 steps, of the
+    trapezoidal rule, the final time is ``15.1908``. Its two headings are slightly different from ours,
+    ``0.7598`` instead of ``\phi = 0.7854`` and ``-2.4488`` instead of ``\phi - \pi = -2.3562``, because of a slip
+    in the code, where `tan(ϕ)^2(1-w^2)` is read by Julia as `tan(ϕ)^(2(1-w^2))`. With these two
+    headings and this discretisation, the model above gives back ``15.1908``.
 
 ## Reproducibility
 
