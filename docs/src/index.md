@@ -115,10 +115,10 @@ case and anticlockwise in the other.
 
 ```@example main
 two = (N=2, ℓ=0.6, w=0.8, θ0=π / 7)
-cases = (("π/2", π / 2, 8.897041), ("-π/2", -π / 2, 31.824284), ("3π/2", 3π / 2, 19.083815))
-sols = map(cases) do (name, θf, ref)
+cases = (("π/2", π / 2), ("-π/2", -π / 2), ("3π/2", 3π / 2))
+sols = map(cases) do (name, θf)
     sol = best_solution(navigation(; two..., θf); N=2, θ0=two.θ0, θf, times=(9.0, 15.0, 20.0, 30.0))
-    @printf("θf = %4s: tf = %.6f (notebook: %.6f)\n", name, variable(sol), ref)
+    @printf("θf = %4s: tf = %.6f\n", name, variable(sol))
     sol
 end
 nothing # hide
@@ -173,14 +173,9 @@ over neighbouring steps (thick line) removes them and shows the intermediate val
 ## A u-turn with ten segments
 
 The ship now follows a line that makes the angle ``\phi = \pi/4`` with the ``x`` axis, and has to come back along a
-parallel line in the opposite direction, with a streamer of ten segments of total length ``1`` and ``w = 0.4``. Because of the
-current, the direction of the velocity over the ground is not the heading of the ship. The notebook
-prescribes at both ends the direction of the velocity,
-```math
-\arg(w + \mathrm{e}^{i\theta_0}) \quad \text{and} \quad \arg(w + \mathrm{e}^{i\theta_f}),
-```
-equal to ``\phi`` and ``\phi - \pi``, and uses these angles as the values of the state ``\theta`` at both ends. So do we, to
-compare the results.
+parallel line in the opposite direction, with a streamer of ten segments of total length ``1`` and ``w = 0.4``. Its heading
+is thus ``\phi`` at the beginning and ``\phi - \pi`` at the end; because of the current, the velocity over the ground has
+another direction.
 
 ```@example main
 ten = (N=10, ℓ=0.1, w=0.4, θ0=π / 4, θf=π / 4 - π)
@@ -210,12 +205,39 @@ plot!(plt[2], ts, control(fine).(ts); label="u", ylabel="control")
 follow one another: the last ones, at the end of the streamer, reach the largest angles. Before arriving, the ship turns to one
 side and to the other, for shorter and shorter times, which straightens the streamer.*
 
-!!! note
-    The notebook prints ``t_f = 15.2671``, which is ``200`` times its step; as there are 199 steps, of the
-    trapezoidal rule, the final time is ``15.1908``. Its two headings are slightly different from ours,
-    ``0.7598`` instead of ``\phi = 0.7854`` and ``-2.4488`` instead of ``\phi - \pi = -2.3562``, because of a slip
-    in the code, where `tan(ϕ)^2(1-w^2)` is read by Julia as `tan(ϕ)^(2(1-w^2))`. With these two
-    headings and this discretisation, the model above gives back ``15.1908``.
+The same manoeuvre is animated below.
+
+```@example main
+function animate(filename; N, ℓ, frames=150, fps=20)
+    x, u, tf = state(fine), control(fine), variable(fine)
+    path = [x(t)[1:2] for t in range(0, tf; length=400)]
+    ts = range(0, tf; length=600)
+    angles, us = [[x(t)[3 + k] for t in ts] for k in 1:N], u.(ts)
+    anim = @animate for s in [range(0, tf; length=frames); fill(tf, fps)]      # one more second at the end
+        plt = plot(; layout=@layout([a{0.45w} [b; c]]), size=(900, 480), legend=false)
+        plot!(plt[1], first.(path), last.(path); color=:lightgray, lw=2, aspect_ratio=:equal, xlims=(-1.5, 5.5), ylims=(-1, 10.5), title="s = $(@sprintf("%.1f", s))", titlefontsize=10)
+        q = x(s)
+        a = q[3] .+ q[4:end]                                                   # directions of the segments
+        X, Y = q[1] .- ℓ .* [0; cumsum(cos.(a))], q[2] .- ℓ .* [0; cumsum(sin.(a))]
+        plot!(plt[1], X, Y; color=:black, lw=2)
+        scatter!(plt[1], X[1:1], Y[1:1]; color=:red, markersize=5, markerstrokewidth=0)
+        for k in 1:N
+            plot!(plt[2], ts, angles[k]; color=cgrad(:viridis)[(k - 1) / (N - 1)], ylabel="angles")
+        end
+        plot!(plt[3], ts, us; color=1, ylabel="control", xlabel="s")
+        vline!(plt[2], [s]; color=:red)
+        vline!(plt[3], [s]; color=:red)
+    end
+    gif(anim, filename; fps=fps, show_msg=false)
+    return nothing
+end
+animate("u_turn.gif"; N=10, ℓ=ten.ℓ)
+```
+
+![U-turn of a ship with a streamer of ten segments](u_turn.gif)
+
+*The u-turn: on the left the ship (red dot) and its streamer along the trajectory, on the right the angles
+of the ten segments and the control, with the current time in red.*
 
 ## Reproducibility
 
